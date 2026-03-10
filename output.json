@@ -1,5 +1,5 @@
 {
-  "scraped_at": "2026-03-10T19:56:28+08:00",
+  "scraped_at": "2026-03-10T20:15:56+08:00",
   "source": "https://bams.vba.vic.gov.au/bams/s/practitioner-search",
   "query": {
     "practitioner_name": "J. HUTCHINSON PTY. LTD."
@@ -12,9 +12,10 @@
         "result_class": "Commercial Builder - Unlimited",
         "result_status": "Current",
         "result_phone": "0733355000",
+        "result_registration_number": "CCB-U 61077",
         "result_type": "Victorian practitioner"
       },
-      "detail_url": "https://bams.vba.vic.gov.au/bams/s/practitioner-detail?inputParams=k%2BFGjhth4ym0qoQEeY4eDj0hdAT4IuHviaNd1SeVyfjKoHpBzvTEnvRkFt8%2BtjOc",
+      "detail_url": "https://bams.vba.vic.gov.au/bams/s/practitioner-detail?inputParams=boRrdzUqvttbXg4YrcGv8J%2F1N2f2EN2%2FlsLdWD9q0zDIUbQMzBGv90yZkqSDScYD",
       "page_title": "Practitioner Detail",
       "heading": "Register of Building Practitioners",
       "extracted_fields": {
@@ -47,9 +48,10 @@
         "result_class": "Domestic Builder - Unlimited",
         "result_status": "Current",
         "result_phone": "0733355000",
+        "result_registration_number": "CDB-U 61075",
         "result_type": "Victorian practitioner"
       },
-      "detail_url": "https://bams.vba.vic.gov.au/bams/s/practitioner-detail?inputParams=7CNc9QJdShA0z%2BYvn%2Bi%2BJ5qzpSbQkVpJ%2Fd6w3nrAZKfCKJBJPptETvv%2BUL8boh2v",
+      "detail_url": "https://bams.vba.vic.gov.au/bams/s/practitioner-detail?inputParams=dzQeHtswhAo%2F1EFLAYvV%2BDZlDD5ZP5uis%2FViO5p%2F0MRGwH%2FoYgEOKI%2FBPMqGCSry",
       "page_title": "Practitioner Detail",
       "heading": "Register of Building Practitioners",
       "extracted_fields": {

@@ -4,7 +4,7 @@ const { chromium } = require("playwright");
 
 const TARGET_URL = "https://bams.vba.vic.gov.au/bams/s/practitioner-search";
 const DEFAULT_PRACTITIONER_NAME = "J. HUTCHINSON PTY. LTD.";
-const OUTPUT_FILE = path.join(process.cwd(), "output.json");
+const DEFAULT_OUTPUT_FILE = path.join(process.cwd(), "output.json");
 
 function formatLocalIso(date = new Date()) {
   const pad = (n) => String(n).padStart(2, "0");
@@ -27,7 +27,8 @@ function formatLocalIso(date = new Date()) {
 function parseArgs(argv) {
   const args = {
     debug: false,
-    practitionerName: DEFAULT_PRACTITIONER_NAME
+    practitionerName: DEFAULT_PRACTITIONER_NAME,
+    outputFile: DEFAULT_OUTPUT_FILE
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -54,6 +55,25 @@ function parseArgs(argv) {
         throw new Error("Missing value for --name. Example: --name \"J. HUTCHINSON PTY. LTD.\"");
       }
       args.practitionerName = value;
+      continue;
+    }
+
+    if (arg === "--out") {
+      const next = argv[i + 1];
+      if (!next || next.startsWith("--")) {
+        throw new Error("Missing value for --out. Example: --out output-custom.json");
+      }
+      args.outputFile = path.isAbsolute(next) ? next : path.join(process.cwd(), next);
+      i += 1;
+      continue;
+    }
+
+    if (arg.startsWith("--out=")) {
+      const value = arg.slice("--out=".length);
+      if (!value) {
+        throw new Error("Missing value for --out. Example: --out output-custom.json");
+      }
+      args.outputFile = path.isAbsolute(value) ? value : path.join(process.cwd(), value);
     }
   }
 
@@ -82,8 +102,31 @@ function parseResultCard(cardText) {
   const phoneMatch = text.match(/Phone Number\s*([0-9\s]+)/i);
   if (phoneMatch) out.result_phone = cleanText(phoneMatch[1]);
 
-  const regMatch = text.match(/Registration\s*Number\s*\/\s*ADR\s*number\s*([A-Z]{2,5}-?[A-Z]?\s*\d{3,8})/i);
-  if (regMatch) out.result_registration_number = cleanText(regMatch[1]);
+  const regPatterns = [
+    /Registration\s*Number\s*\/\s*ADR\s*number\s*([A-Z]{2,5}-?[A-Z]?\s*\d{3,8})/i,
+    /Registration\s*Number\s*\/\s*ADR\s*([A-Z]{2,5}-?[A-Z]?\s*\d{3,8})\s*number/i,
+    /Registration\s*Number\s*\/\s*ADR(?:\s*number)?\s*([A-Z]{2,5}-?[A-Z]?\s*\d{3,8})/i
+  ];
+  let regValue = "";
+  for (const pattern of regPatterns) {
+    const match = text.match(pattern);
+    if (match) {
+      regValue = cleanText(match[1]);
+      break;
+    }
+  }
+
+  if (!regValue) {
+    for (const line of lines) {
+      const tokenMatch = line.match(/\b[A-Z]{2,5}-?[A-Z]?\s*\d{3,8}\b/);
+      if (tokenMatch) {
+        regValue = cleanText(tokenMatch[0]);
+        break;
+      }
+    }
+  }
+
+  if (regValue) out.result_registration_number = regValue;
 
   const typeMatch = text.match(/Type\s*([A-Za-z\s]+)$/i);
   if (typeMatch) out.result_type = cleanText(typeMatch[1]);
@@ -206,8 +249,8 @@ async function main() {
       ]
     };
 
-    await fs.writeFile(OUTPUT_FILE, `${JSON.stringify(output, null, 2)}\n`, "utf-8");
-    console.log(`Wrote ${output.results_count} records to ${OUTPUT_FILE}`);
+    await fs.writeFile(args.outputFile, `${JSON.stringify(output, null, 2)}\n`, "utf-8");
+    console.log(`Wrote ${output.results_count} records to ${args.outputFile}`);
   } finally {
     await context.close();
     await browser.close();
